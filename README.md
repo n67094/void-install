@@ -1,8 +1,6 @@
 # void-install
 
-A simple, `dialog` based installer for [Void Linux](https://voidlinux.org), inspired by [arch-install](https://github.com/shagu/arch-install).
-
-It answers a few questions, then installs a ready-to-use **development workstation**: C/C++, Python and JS/TS toolchains, Neovim, reverse engineering and network tools and the desktop of your choice.
+A simple installer for [Void Linux](https://voidlinux.org), inspired by [arch-install](https://github.com/shagu/arch-install).
 
 > [!WARNING]
 > This script **erases the selected disk**. The only exception is reinstalling over a previous void-install system while keeping `/home`.
@@ -49,7 +47,7 @@ No cable connection? The installer offers to connect to WiFi when it can't reach
 | **Reverse engineering**           | binutils, radare2, rizin, binwalk, patchelf, elfutils, hexyl, xxd, nasm, upx, yara, strace, ltrace, checksec                                                                |
 | **Network**                       | nmap, tcpdump, tshark and termshark, netcat, socat, iperf3, mtr, traceroute, dig, whois, ethtool, iw, aircrack-ng, iftop, nethogs, arp-scan                                 |
 | **GUI dev tools** (desktops only) | meld, Ghidra, Cutter                                                                                                                                                        |
-| **Virtualization**                | qemu, libvirt, virt-manager (desktops only), virt-install, OVMF (UEFI guests), swtpm, dnsmasq                                                                               |
+| **Virtualization**                | qemu (KVM), OVMF (UEFI guests), swtpm                                                                                                                                       |
 
 **Desktops:**
 
@@ -62,7 +60,7 @@ No cable connection? The installer offers to connect to WiFi when it can't reach
 | Sway           | console: type `sway` |
 | Console        | getty                |
 
-Your user is added to `wheel` (sudo), `audio`, `video`, `input`, `network`, `kvm`, `wireshark`, `plugdev` and `libvirt` (when virtualization is selected).
+Your user is added to `wheel` (sudo), `audio`, `video`, `input`, `network`, `kvm`, `wireshark`, `plugdev`.
 
 ## Disk layout
 

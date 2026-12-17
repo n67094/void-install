@@ -47,8 +47,7 @@ PKG_GNOME="gnome gdm"
 PKG_SWAY="sway swaybg swaylock swayidle wmenu waybar wl-clipboard
   xorg-server-xwayland dex brightnessctl"
 PKG_GUI_DEV="meld ghidra cutter"
-PKG_VIRT="libvirt qemu edk2-ovmf swtpm dnsmasq bridge-utils nftables virt-manager-tools"
-PKG_VIRT_GUI="virt-manager virt-viewer"
+PKG_VIRT="qemu edk2-ovmf swtpm"
 
 UGROUPS="wheel audio video input network kvm wireshark plugdev"
 
@@ -389,7 +388,7 @@ ask_features() {
     RE       "Reverse engineering: radare2, rizin, binwalk, ltrace, yara..." on \
     NET      "Network: nmap, tcpdump, tshark, termshark, socat, mtr..." on \
     GUIDEV   "GUI dev tools: meld, Ghidra, Cutter" "$gui" \
-    VIRT     "Virtualization: QEMU/KVM, libvirt, virt-manager" on \
+    VIRT     "Virtualization: QEMU/KVM, OVMF (UEFI guests), swtpm" on \
     SSHD     "Enable the SSH server" off
   FEATURES=$(echo "$ANSWER" | tr '\n' ' ')
 }
@@ -457,12 +456,7 @@ build_selection() {
   has NET      && add_pkgs "$PKG_NET"
   has GUIDEV   && [ "$HAS_GUI" = y ] && add_pkgs "$PKG_GUI_DEV"
   has SSHD     && add_svc sshd
-  if has VIRT; then
-    add_pkgs "$PKG_VIRT"
-    [ "$HAS_GUI" = y ] && add_pkgs "$PKG_VIRT_GUI"
-    add_svc libvirtd virtlockd virtlogd
-    UGROUPS="$UGROUPS libvirt"
-  fi
+  has VIRT     && add_pkgs "$PKG_VIRT"
 
   # remove duplicates, keep order
   # shellcheck disable=SC2086
@@ -821,13 +815,6 @@ if command -v npm >/dev/null; then
     npm_global pyright typescript typescript-language-server prettier
     command -v tree-sitter >/dev/null || npm_global tree-sitter-cli
   fi
-fi
-
-# libvirt: start the default NAT network automatically
-if has VIRT && [ -f /etc/libvirt/qemu/networks/default.xml ]; then
-  mkdir -p /etc/libvirt/qemu/networks/autostart
-  ln -sf ../default.xml /etc/libvirt/qemu/networks/autostart/default.xml
-  echo "libvirt: default network set to autostart"
 fi
 
 if has NEOVIM; then
