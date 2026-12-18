@@ -2,9 +2,6 @@
 
 A simple installer for [Void Linux](https://voidlinux.org), inspired by [arch-install](https://github.com/shagu/arch-install).
 
-> [!WARNING]
-> This script **erases the selected disk**. The only exception is reinstalling over a previous void-install system while keeping `/home`.
-
 ## Features
 
 - **Boot:** UEFI or legacy BIOS (GRUB), GPT partition table
@@ -17,6 +14,9 @@ A simple installer for [Void Linux](https://voidlinux.org), inspired by [arch-in
 
 ## Quick start
 
+> [!WARNING]
+> This script **erases the selected disk**. The only exception is reinstalling over a previous void-install system while keeping `/home`.
+
 1. Download the official **Void Linux live ISO** (`base` or `xfce`, x86_64 glibc) from
    <https://voidlinux.org/download/>.
 2. Write it to a USB stick (e.g. `dd if=void-live-*.iso of=/dev/sdX bs=4M status=progress`)
@@ -25,7 +25,7 @@ A simple installer for [Void Linux](https://voidlinux.org), inspired by [arch-in
 4. Get `void-install.sh` onto the live system: from a second USB stick, or download it:
    ```sh
    xbps-install -Sy curl
-   curl -LO <raw URL of void-install.sh in your repository>
+   curl -LO https://github.com/n67094/void-install/blob/main/void-install.sh
    ```
 5. Run it:
    ```sh
