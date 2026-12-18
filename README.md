@@ -25,7 +25,7 @@ A simple installer for [Void Linux](https://voidlinux.org), inspired by [arch-in
 4. Get `void-install.sh` onto the live system: from a second USB stick, or download it:
    ```sh
    xbps-install -Sy curl
-   curl -LO https://github.com/n67094/void-install/blob/main/void-install.sh
+   curl -LO https://raw.githubusercontent.com/n67094/void-install/refs/heads/main/void-install.sh
    ```
 5. Run it:
    ```sh
