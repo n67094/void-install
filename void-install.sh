@@ -355,13 +355,33 @@ detect_previous() {
 
 ask_root_size() {
   [ "$WIPE" = y ] || return 0
-  local def
+  local def num unit root_mib vg_mib
+  local min_root_mib=5120 min_home_mib=1024   # at least 5G for /, 1G for /home
+  # space LVM will get: the disk minus the EFI/BIOS and /boot partitions,
+  # the LUKS header and alignment (about 1.6G in total)
+  vg_mib=$(( $(lsblk -bdno SIZE "$DISK") / 1024 / 1024 - 1600 ))
   if [ "$DISK_GB" -lt 60 ]; then def="50%"; else def="50G"; fi
   while :; do
-    ask --title "Root size" --inputbox "Size of the system volume (/). The rest goes to /home.\n\nExamples: 60G, 120G, 50%" 0 0 "$def"
+    ask --title "Root size" --inputbox "Size of the system volume (/). The rest goes to /home.\n\nAbout $(( vg_mib / 1024 ))G is available.\n\nExamples: 60G, 120G, 50%" 0 0 "$def"
     ROOT_SIZE=$ANSWER
-    [[ "$ROOT_SIZE" =~ ^[0-9]+([MGT]|%)$ ]] && break
-    dialog --msgbox "Invalid size '$ROOT_SIZE'." 0 0
+    if ! [[ "$ROOT_SIZE" =~ ^([0-9]+)([MGT]|%)$ ]]; then
+      dialog --msgbox "Invalid size '$ROOT_SIZE'." 0 0
+      continue
+    fi
+    num=$(( 10#${BASH_REMATCH[1]} )); unit=${BASH_REMATCH[2]}
+    case $unit in
+      %) root_mib=$(( vg_mib * num / 100 )) ;;
+      M) root_mib=$num ;;
+      G) root_mib=$(( num * 1024 )) ;;
+      T) root_mib=$(( num * 1024 * 1024 )) ;;
+    esac
+    if [ "$root_mib" -lt "$min_root_mib" ]; then
+      dialog --msgbox "'$ROOT_SIZE' is too small: / needs at least $(( min_root_mib / 1024 ))G." 0 0
+    elif [ $(( vg_mib - root_mib )) -lt "$min_home_mib" ]; then
+      dialog --msgbox "'$ROOT_SIZE' is too large: it must leave at least $(( min_home_mib / 1024 ))G for /home (about $(( vg_mib / 1024 ))G is available)." 0 0
+    else
+      break
+    fi
   done
 }
 
